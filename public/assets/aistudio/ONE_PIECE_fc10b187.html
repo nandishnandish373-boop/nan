@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ONE PIECE · Grand Line Fitness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+  <style>
+    /* ========== RESET & BASE ========== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy-deep: #0c9050;
+      --navy-mid: #0a1e0f;
+      --navy-card: #111827;
+      --navy-light: #1a3227;
+      --teal-neon: #2d7ed4;
+      --cyan-electric: #227eee;
+      --gold-adventure: #08b2ea;
+      --glass-border: rgba(45, 212, 191, 0.2);
+      --glass-bg: rgba(17, 24, 39, 0.72);
+      --text: #eef5ff;
+      --text-muted: #94a3b8;
+      --transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--navy-deep);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========== OCEAN BACKGROUND (GLOBAL, NIGHT) ========== */
+    .ocean-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse at 50% 100%, #0a2540 0%, #060b16 60%, #03060d 100%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Moon glow */
+    .ocean-bg::before {
+      content: "";
+      position: absolute;
+      top: 8%;
+      right: 12%;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e0f2fe, #7dd3fc 40%, transparent 70%);
+      box-shadow: 0 0 60px 20px rgba(125, 211, 252, 0.35);
+      animation: moonGlow 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes moonGlow {
+      from { box-shadow: 0 0 50px 15px rgba(125, 211, 252, 0.25); }
+      to   { box-shadow: 0 0 90px 30px rgba(125, 211, 252, 0.5); }
+    }
+
+    /* Stars */
+    .stars {
+      position: absolute;
+      inset: 0;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: twinkle 3s infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50%      { opacity: 1;   transform: scale(1.2); }
+    }
+
+    /* Waves */
+    .waves {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 240px;
+    }
+
+    .wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 40px,
+        rgba(45, 212, 191, 0.04) 40px,
+        rgba(45, 212, 191, 0.04) 80px
+      );
+      border-radius: 45% 45% 0 0;
+      animation: waveMove 18s linear infinite;
+    }
+
+    .wave2 {
+      height: 80%;
+      background: radial-gradient(ellipse at 50% 100%, rgba(34, 211, 238, 0.12), transparent 70%);
+      border-radius: 48% 48% 0 0;
+      animation: waveMove 24s linear infinite reverse;
+    }
+
+    .wave3 {
+      height: 60%;
+      background: radial-gradient(ellipse at 50% 100%, rgba(45, 212, 191, 0.08), transparent 70%);
+      border-radius: 50% 50% 0 0;
+      animation: waveMove 30s linear infinite;
+    }
+
+    @keyframes waveMove {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Floating bubbles */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(45, 212, 191, 0.25), transparent 70%);
+      border: 1px solid rgba(45, 212, 191, 0.15);
+      animation: bubbleRise linear infinite;
+      bottom: -60px;
+    }
+
+    @keyframes bubbleRise {
+      0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(-110vh) translateX(30px) scale(1.3); opacity: 0; }
+    }
+
+    /* ========== LAYOUT ========== */
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== NAVIGATION ========== */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(10, 15, 30, 0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(45, 212, 191, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #fff 30%, #a5f3fc 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 20px rgba(45, 212, 191, 0.4);
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .nav-link:hover {
+      color: var(--teal-neon);
+      background: rgba(45, 212, 191, 0.08);
+    }
+
+    .nav-link.active {
+      color: var(--teal-neon);
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .nav-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2dd4bf, #eab308);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #060b16;
+      font-size: 0.85rem;
+      border: 1px solid #2dd4bf;
+      cursor: pointer;
+    }
+
+    /* ========== PAGES ========== */
+    .page {
+      display: none;
+      padding: 2rem;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== AUTH PAGES (LOGIN / REGISTER) ========== */
+    .auth-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 70vh;
+      padding: 1rem;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(145deg, rgba(14, 22, 41, 0.9), rgba(11, 17, 31, 0.95));
+      border-radius: 2.5rem;
+      padding: 2.5rem 2rem;
+      border: 1px solid rgba(45, 212, 191, 0.2);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(45, 212, 191, 0.08) inset;
+      backdrop-filter: blur(16px);
+    }
+
+    .logo-area { text-align: center; margin-bottom: 2rem; }
+
+    .one-piece-logo {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #fff 30%, #a5f3fc 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 25px rgba(45, 212, 191, 0.5);
+      line-height: 1.1;
+    }
+
+    .tagline {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+    .input-group { margin-bottom: 1.3rem; }
+
+    .input-group label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .input-field {
+      display: flex;
+      align-items: center;
+      background: rgba(6, 11, 22, 0.8);
+      border: 1px solid #1e2a3a;
+      border-radius: 1rem;
+      transition: var(--transition);
+      padding-right: 0.2rem;
+    }
+
+    .input-field:focus-within {
+      border-color: var(--teal-neon);
+      box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.12);
+    }
+
+    .input-field input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.9rem 1rem;
+      color: white;
+      font-size: 0.95rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .input-field input::placeholder { color: #4b5563; }
+
+    .toggle-password {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.8rem;
+      font-size: 1rem;
+      transition: var(--transition);
+      border-radius: 0 1rem 1rem 0;
+    }
+
+    .toggle-password:hover { color: var(--teal-neon); }
+
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 1rem 0 1.8rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .remember-me input[type="checkbox"] {
+      accent-color: var(--teal-neon);
+      width: 1rem;
+      height: 1rem;
+      cursor: pointer;
+    }
+
+    .text-link {
+      font-size: 0.82rem;
+      color: var(--teal-neon);
+      text-decoration: none;
+      transition: var(--transition);
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .text-link:hover {
+      color: var(--cyan-electric);
+      text-shadow: 0 0 10px rgba(34, 211, 238, 0.6);
+      text-decoration: underline;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #14b8a6, #06b6d4);
+      color: #060b16;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 8px 20px -6px rgba(45, 212, 191, 0.4);
+      text-transform: uppercase;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #2dd4bf, #22d3ee);
+      box-shadow: 0 12px 28px -8px #2dd4bf;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 0.85rem;
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: 1rem;
+      background: transparent;
+      color: var(--teal-neon);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(45, 212, 191, 0.1);
+      border-color: var(--teal-neon);
+    }
+
+    .register-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .register-link .text-link {
+      color: var(--gold-adventure);
+      margin-left: 0.3rem;
+    }
+
+    .social-auth {
+      display: flex;
+      gap: 0.8rem;
+      margin: 1.8rem 0 0.5rem;
+    }
+
+    .social-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: rgba(26, 35, 50, 0.6);
+      border: 1px solid #2a3a4e;
+      border-radius: 1rem;
+      padding: 0.75rem;
+      color: #e2e8f0;
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .social-btn:hover {
+      border-color: var(--teal-neon);
+      background: #1e2a3a;
+      box-shadow: 0 0 15px rgba(45, 212, 191, 0.2);
+    }
+
+    .form-error {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 3px solid #ef4444;
+      color: #fca5a5;
+      padding: 0.7rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .form-error.show { display: block; }
+
+    .form-success {
+      background: rgba(34, 197, 94, 0.1);
+      border-left: 3px solid #22c55e;
+      color: #86efac;
+      padding: 0.7rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .form-success.show { display: block; }
+
+    /* ========== DASHBOARD ========== */
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .dash-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, #a5f3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .dash-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5rem;
+      padding: 1.3rem 1rem;
+      text-align: center;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .stat-card:hover {
+      border-color: var(--teal-neon);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px -10px rgba(45, 212, 191, 0.4);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 0 15px rgba(45, 212, 191, 0.5);
+      line-height: 1.2;
+    }
+
+    .stat-unit {
+      font-size: 0.75rem;
+      color: var(--teal-neon);
+      font-weight: 500;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #fff;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      background: linear-gradient(to bottom, var(--teal-neon), var(--cyan-electric));
+      border-radius: 2px;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+    }
+
+    .action-chip {
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: 2rem;
+      padding: 0.55rem 1.2rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #d1fae5;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: inherit;
+    }
+
+    .action-chip:hover {
+      background: rgba(45, 212, 191, 0.2);
+      border-color: var(--teal-neon);
+      box-shadow: 0 0 15px rgba(45, 212, 191, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .dash-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 720px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5rem;
+      padding: 1.3rem;
+      transition: var(--transition);
+    }
+
+    .glass-card:hover { border-color: rgba(45, 212, 191, 0.4); }
+
+    .card-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--teal-neon);
+      margin-bottom: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(30, 42, 58, 0.6);
+      font-size: 0.88rem;
+    }
+
+    .list-item:last-child { border-bottom: none; }
+
+    .list-item-name { color: #e2e8f0; }
+
+    .list-item-meta {
+      font-size: 0.78rem;
+      color: var(--gold-adventure);
+      font-weight: 500;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(30, 42, 58, 0.8);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #14b8a6, #22d3ee);
+      border-radius: 4px;
+      transition: width 0.6s ease;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+    }
+
+    /* Chart bars */
+    .chart-bars {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      height: 90px;
+      gap: 0.4rem;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .bar {
+      flex: 1;
+      background: linear-gradient(to top, #14b8a6, #22d3ee);
+      border-radius: 4px 4px 0 0;
+      transition: var(--transition);
+      min-height: 6px;
+      height: calc(100% * var(--height, 0.5));
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.25);
+      cursor: pointer;
+    }
+
+    .bar:hover {
+      filter: brightness(1.4);
+      box-shadow: 0 0 18px var(--cyan-electric);
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .ai-suggestion {
+      background: rgba(234, 179, 8, 0.06);
+      border-left: 3px solid var(--gold-adventure);
+      padding: 0.8rem;
+      border-radius: 0.6rem;
+      font-size: 0.82rem;
+      color: #fef9c3;
+      line-height: 1.5;
+      margin-top: 0.8rem;
+    }
+
+    .community-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .post {
+      background: rgba(6, 11, 22, 0.6);
+      border-radius: 1rem;
+      padding: 1rem;
+      border: 1px solid #1e2a3a;
+      transition: var(--transition);
+    }
+
+    .post:hover { border-color: rgba(45, 212, 191, 0.3); }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .post-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2dd4bf, #eab308);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #060b16;
+      flex-shrink: 0;
+    }
+
+    .post-name { font-size: 0.82rem; font-weight: 600; }
+    .post-time { font-size: 0.68rem; color: var(--text-muted); }
+
+    .post-text {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .partners-list {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .partner-badge {
+      background: rgba(30, 42, 58, 0.8);
+      border-radius: 2rem;
+      padding: 0.45rem 1rem;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid #2a3a4e;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .partner-badge:hover {
+      border-color: var(--teal-neon);
+      color: var(--teal-neon);
+    }
+
+    .partner-status {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
+    .partner-status.away { background: #eab308; box-shadow: 0 0 6px #eab308; }
+    .partner-status.offline { background: #6b7280; box-shadow: none; }
+
+    /* ========== MARTIAL ARTS PAGE ========== */
+    .arts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .art-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .art-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--teal-neon), var(--gold-adventure));
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .art-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--teal-neon);
+      box-shadow: 0 20px 40px -15px rgba(45, 212, 191, 0.3);
+    }
+
+    .art-card:hover::before { opacity: 1; }
+
+    .art-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+
+    .art-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: #fff;
+    }
+
+    .art-origin {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold-adventure);
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .art-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .art-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid rgba(30, 42, 58, 0.6);
+    }
+
+    .art-level {
+      display: flex;
+      gap: 0.2rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1e2a3a;
+    }
+
+    .dot.filled {
+      background: var(--teal-neon);
+      box-shadow: 0 0 6px var(--teal-neon);
+    }
+
+    .art-duration { color: var(--text-muted); }
+
+    .art-enroll {
+      margin-top: 0.8rem;
+      width: 100%;
+      padding: 0.6rem;
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: 0.8rem;
+      color: var(--teal-neon);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .art-enroll:hover {
+      background: rgba(45, 212, 191, 0.2);
+      border-color: var(--teal-neon);
+    }
+
+    .art-enroll.enrolled {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--teal-neon);
+      border-radius: 1rem;
+      padding: 1rem 1.5rem;
+      color: #fff;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 40px -10px rgba(45, 212, 191, 0.6);
+      transform: translateY(200%);
+      transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+      z-index: 1000;
+      backdrop-filter: blur(12px);
+      max-width: 320px;
+    }
+
+    .toast.show { transform: translateY(0); }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .nav { padding: 0.8rem 1rem; }
+      .nav-logo { font-size: 1rem; letter-spacing: 2px; }
+      .nav-link { padding: 0.5rem 0.8rem; font-size: 0.78rem; }
+      .page { padding: 1.2rem; }
+      .dash-title { font-size: 1.4rem; }
+      .one-piece-logo { font-size: 2.2rem; }
+      .auth-card { padding: 2rem 1.5rem; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .nav-links { gap: 0.2rem; }
+      .nav-link { padding: 0.4rem 0.6rem; font-size: 0.72rem; }
+      .stats-row { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+      .stat-value { font-size: 1.3rem; }
+      .quick-actions { gap: 0.4rem; }
+      .action-chip { padding: 0.45rem 0.8rem; font-size: 0.72rem; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--navy-deep); }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(45, 212, 191, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.5); }
+  </style>
+</head>
+<body>
+
+  <!-- ========== OCEAN BACKGROUND ========== -->
+  <div class="ocean-bg" id="oceanBg">
+    <div class="stars" id="stars"></div>
+    <div class="waves">
+      <div class="wave"></div>
+      <div class="wave wave2"></div>
+      <div class="wave wave3"></div>
+    </div>
+  </div>
+
+  <!-- ========== APP ========== -->
+  <div class="app">
+
+    <!-- NAV -->
+    <nav class="nav">
+      <div class="nav-logo" onclick="showPage('dashboard')">ONE PIECE</div>
+      <div class="nav-links" id="navLinks">
+        <button class="nav-link active" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
+        <button class="nav-link" data-page="arts" onclick="showPage('arts')">Martial Arts</button>
+        <button class="nav-link" data-page="community" onclick="showPage('community')">Crew</button>
+      </div>
+      <div class="nav-user" id="navUser" style="display:none;">
+        <span class="nav-avatar" id="navAvatar" onclick="showPage('dashboard')">L</span>
+        <button class="nav-link" onclick="logout()" style="font-size:0.78rem;">Logout</button>
+      </div>
+    </nav>
+
+    <!-- ========== LOGIN PAGE ========== -->
+    <section class="page" id="page-login">
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="logo-area">
+            <div class="one-piece-logo">ONE PIECE</div>
+            <div class="tagline">Grand Line Fitness</div>
+          </div>
+
+          <div class="form-error" id="loginError"></div>
+
+          <div class="input-group">
+            <label for="loginEmail">Email</label>
+            <div class="input-field">
+              <input type="email" id="loginEmail" placeholder="luffy@goingmerry.com" autocomplete="email">
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-field">
+              <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+              <button class="toggle-password" onclick="togglePassword('loginPassword', this)" aria-label="Show password">👁️</button>
+            </div>
+          </div>
+
+          <div class="options-row">
+            <label class="remember-me">
+              <input type="checkbox" id="rememberMe" checked> Remember me
+            </label>
+            <button class="text-link" onclick="toast('Password reset link sent to your email (demo).')">Forgot password?</button>
+          </div>
+
+          <button class="btn-primary" onclick="handleLogin()" id="loginBtn">Sign In</button>
+
+          <div class="register-link">
+            New to the crew?
+            <button class="text-link" onclick="showPage('register')">Create an account</button>
+          </div>
+
+          <div class="social-auth">
+            <button class="social-btn" onclick="toast('Google OAuth — connect real backend to enable.')">
+              <span>🔵</span> Google
+            </button>
+            <button class="social-btn" onclick="toast('GitHub OAuth — connect real backend to enable.')">
+              <span>🐙</span> GitHub
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== REGISTER PAGE ========== -->
+    <section class="page" id="page-register">
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="logo-area">
+            <div class="one-piece-logo">JOIN CREW</div>
+            <div class="tagline">Begin Your Journey</div>
+          </div>
+
+          <div class="form-error" id="registerError"></div>
+          <div class="form-success" id="registerSuccess"></div>
+
+          <div class="input-group">
+            <label for="regName">Full Name</label>
+            <div class="input-field">
+              <input type="text" id="regName" placeholder="Monkey D. Luffy" autocomplete="name">
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="regEmail">Email</label>
+            <div class="input-field">
+              <input type="email" id="regEmail" placeholder="luffy@goingmerry.com" autocomplete="email">
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="regPassword">Password</label>
+            <div class="input-field">
+              <input type="password" id="regPassword" placeholder="Min 6 characters" autocomplete="new-password">
+              <button class="toggle-password" onclick="togglePassword('regPassword', this)" aria-label="Show password">👁️</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="regConfirm">Confirm Password</label>
+            <div class="input-field">
+              <input type="password" id="regConfirm" placeholder="Repeat password" autocomplete="new-password">
+              <button class="toggle-password" onclick="togglePassword('regConfirm', this)" aria-label="Show password">👁️</button>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="handleRegister()" id="registerBtn">Create Account</button>
+
+          <div class="register-link">
+            Already have an account?
+            <button class="text-link" onclick="showPage('login')">Sign in</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== DASHBOARD PAGE ========== -->
+    <section class="page active" id="page-dashboard">
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title" id="welcomeTitle">Welcome back, Luffy</h1>
+          <p class="dash-subtitle">Your Grand Line readiness is looking strong today ⚓</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card" onclick="toast('Readiness: 94% — you are primed for a heavy session!')">
+          <div class="stat-label">Readiness</div>
+          <div class="stat-value" id="statReadiness">94<span class="stat-unit">%</span></div>
+        </div>
+        <div class="stat-card" onclick="toast('Hydration: 2.4L / 3.5L goal. Drink up!')">
+          <div class="stat-label">Hydration</div>
+          <div class="stat-value" id="statHydration">2.4<span class="stat-unit">L</span></div>
+        </div>
+        <div class="stat-card" onclick="toast('Sleep: 7.8h last night — solid recovery.')">
+          <div class="stat-label">Sleep</div>
+          <div class="stat-value" id="statSleep">7.8<span class="stat-unit">h</span></div>
+        </div>
+        <div class="stat-card" onclick="toast('Recovery: 82% — muscles ready for load.')">
+          <div class="stat-label">Recovery</div>
+          <div class="stat-value" id="statRecovery">82<span class="stat-unit">%</span></div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <h2 class="section-title">Quick Actions</h2>
+      <div class="quick-actions">
+        <button class="action-chip" onclick="quickAction('workout')">🏋️ Log Workout</button>
+        <button class="action-chip" onclick="quickAction('water')">💧 Add Water</button>
+        <button class="action-chip" onclick="quickAction('skincare')">🧴 Skincare</button>
+        <button class="action-chip" onclick="showPage('arts')">🥋 Martial Arts</button>
+        <button class="action-chip" onclick="quickAction('sleep')">😴 Log Sleep</button>
+      </div>
+
+      <!-- Grid: Today's Training + Weekly Chart -->
+      <div class="dash-grid">
+        <div class="glass-card">
+          <div class="card-title">⚡ Today's Training</div>
+          <div id="todayTraining"></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title">📊 Weekly Activity</div>
+          <div class="chart-bars" id="weeklyChart"></div>
+          <div class="bar-labels">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid: Skincare + Martial Arts + AI -->
+      <div class="dash-grid-3">
+        <div class="glass-card">
+          <div class="card-title">🧴 Skincare Routine</div>
+          <div id="skincareList"></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title">🥋 Martial Arts Progress</div>
+          <div id="martialProgress"></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title">🤖 AI Recovery Coach</div>
+          <div class="ai-suggestion" id="aiSuggestion">
+            Based on your sleep (7.8h) and readiness (94%), today is ideal for high-intensity interval training. Focus on explosive power. Increase protein intake by 20g and prioritize 10 minutes of mobility work post-session.
+          </div>
+          <button class="btn-secondary" style="margin-top:0.8rem;" onclick="refreshAI()">Refresh Suggestion</button>
+        </div>
+      </div>
+
+      <!-- Community -->
+      <h2 class="section-title">Crew Community</h2>
+      <div class="community-row" id="communityPosts"></div>
+
+      <!-- Training Partners -->
+      <h2 class="section-title" style="margin-top:1.8rem;">Training Partners</h2>
+      <div class="partners-list" id="partnersList"></div>
+    </section>
+
+    <!-- ========== MARTIAL ARTS PAGE ========== -->
+    <section class="page" id="page-arts">
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title">Martial Arts Dojo</h1>
+          <p class="dash-subtitle">Master the fighting styles of the Grand Line 🥋</p>
+        </div>
+      </div>
+
+      <div class="arts-grid" id="artsGrid"></div>
+    </section>
+
+    <!-- ========== COMMUNITY PAGE ========== -->
+    <section class="page" id="page-community">
+      <div class="dash-header">
+        <div>
+          <h1 class="dash-title">Crew Community</h1>
+          <p class="dash-subtitle">Share your progress, motivate your nakama 🌊</p>
+        </div>
+      </div>
+
+      <div class="glass-card" style="margin-bottom:1.5rem;">
+        <div class="card-title">✍️ Share an Update</div>
+        <textarea id="newPostText" placeholder="What did you conquer today?" style="width:100%;background:rgba(6,11,22,0.8);border:1px solid #1e2a3a;border-radius:1rem;padding:1rem;color:white;font-family:inherit;font-size:0.9rem;resize:vertical;min-height:80px;outline:none;"></textarea>
+        <button class="btn-primary" style="margin-top:0.8rem;width:auto;padding:0.7rem 2rem;" onclick="submitPost()">Post Update</button>
+      </div>
+
+      <div class="community-row" id="allPosts"></div>
+    </section>
+
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       ONE PIECE GRAND LINE FITNESS — FULL APP LOGIC
+       Client-side auth with localStorage (demo).
+       For production, replace with real backend API calls.
+    ============================================================ */
+
+    // ---------- STAR FIELD ----------
+    (function generateStars() {
+      const starsContainer = document.getElementById('stars');
+      for (let i = 0; i < 80; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 70 + '%';
+        star.style.animationDelay = Math.random() * 3 + 's';
+        starsContainer.appendChild(star);
+      }
+    })();
+
+    // ---------- BUBBLES ----------
+    (function generateBubbles() {
+      const ocean = document.getElementById('oceanBg');
+      for (let i = 0; i < 12; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        const size = Math.random() * 30 + 10;
+        bubble.style.width = size + 'px';
+        bubble.style.height = size + 'px';
+        bubble.style.left = Math.random() * 100 + '%';
+        bubble.style.animationDuration = (Math.random() * 15 + 12) + 's';
+        bubble.style.animationDelay = Math.random() * 10 + 's';
+        ocean.appendChild(bubble);
+      }
+    })();
+
+    // ---------- STATE ----------
+    const USERS_KEY = 'onepiece_users';
+    const SESSION_KEY = 'onepiece_session';
+    const POSTS_KEY = 'onepiece_posts';
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function getSession() {
+      return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    }
+
+    function setSession(user) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    }
+
+    function clearSession() {
+      localStorage.removeItem(SESSION_KEY);
+    }
+
+    function getPosts() {
+      return JSON.parse(localStorage.getItem(POSTS_KEY) || 'null') || defaultPosts();
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
+    }
+
+    function defaultPosts() {
+      return [
+        { id: 1, name: 'Roronoa Zoro', initial: 'Z', time: '2h ago', text: 'New PR on deadlift! 405 lbs. Let\'s go!' },
+        { id: 2, name: 'Nami', initial: 'N', time: '4h ago', text: 'Hydration challenge starts tomorrow 💧 Who\'s in?' },
+        { id: 3, name: 'Sanji', initial: 'S', time: '6h ago', text: 'Meal prep Sunday: high-protein seafood bowls. Recipe coming soon 🍳' },
+        { id: 4, name: 'Tony Tony Chopper', initial: 'C', time: '8h ago', text: 'Reminder: rest days are part of the grind. Recovery = progress 🩺' },
+      ];
+    }
+
+    // ---------- PAGE NAVIGATION ----------
+    let currentPage = 'login';
+
+    function showPage(page) {
+      // If trying to access protected pages without session, redirect to login
+      const protectedPages = ['dashboard', 'arts', 'community'];
+      if (protectedPages.includes(page) && !getSession()) {
+        page = 'login';
+        toast('Please sign in to access the crew area.');
+      }
+
+      // If logged in and trying to access login/register, redirect to dashboard
+      if ((page === 'login' || page === 'register') && getSession()) {
+        page = 'dashboard';
+      }
+
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + page);
+      if (target) target.classList.add('active');
+
+      // Update nav
+      document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+        link.classList.toggle('active', link.dataset.page === page);
+      });
+
+      // Show/hide nav links and user area
+      const navLinks = document.getElementById('navLinks');
+      const navUser = document.getElementById('navUser');
+      const session = getSession();
+
+      if (session) {
+        navLinks.style.display = 'flex';
+        navUser.style.display = 'flex';
+        document.getElementById('navAvatar').textContent = (session.name || 'P').charAt(0).toUpperCase();
+        document.getElementById('welcomeTitle').textContent = `Welcome back, ${session.name.split(' ')[0]}`;
+      } else {
+        navLinks.style.display = 'none';
+        navUser.style.display = 'none';
+      }
+
+      currentPage = page;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Refresh page data
+      if (page === 'dashboard') renderDashboard();
+      if (page === 'arts') renderArts();
+      if (page === 'community') renderCommunity();
+    }
+
+    // ---------- PASSWORD TOGGLE ----------
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+      input.setAttribute('type', type);
+      btn.textContent = type === 'password' ? '👁️' : '🙈';
+    }
+
+    // ---------- TOAST ----------
+    let toastTimer;
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // ---------- LOGIN ----------
+    function handleLogin() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const errorBox = document.getElementById('loginError');
+
+      errorBox.classList.remove('show');
+
+      if (!email || !password) {
+        errorBox.textContent = 'Please enter both email and password.';
+        errorBox.classList.add('show');
+        return;
+      }
+
+      const users = getUsers();
+      const user = users.find(u => u.email === email && u.password === password);
+
+      if (!user) {
+        errorBox.textContent = 'Invalid credentials. Please check your email and password, or register.';
+        errorBox.classList.add('show');
+        return;
+      }
+
+      setSession({ name: user.name, email: user.email });
+      toast(`Welcome back, ${user.name.split(' ')[0]}! ⚓`);
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPassword').value = '';
+      showPage('dashboard');
+    }
+
+    // ---------- REGISTER ----------
+    function handleRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirm').value;
+      const errorBox = document.getElementById('registerError');
+      const successBox = document.getElementById('registerSuccess');
+
+      errorBox.classList.remove('show');
+      successBox.classList.remove('show');
+
+      if (!name || !email || !password || !confirm) {
+        errorBox.textContent = 'All fields are required.';
+        errorBox.classList.add('show');
+        return;
+      }
+
+      if (password.length < 6) {
+        errorBox.textContent = 'Password must be at least 6 characters.';
+        errorBox.classList.add('show');
+        return;
+      }
+
+      if (password !== confirm) {
+        errorBox.textContent = 'Passwords do not match.';
+        errorBox.classList.add('show');
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        errorBox.textContent = 'Please enter a valid email address.';
+        errorBox.classList.add('show');
+        return;
+      }
+
+      const users = getUsers();
+      if (users.some(u => u.email === email)) {
+        errorBox.textContent = 'An account with this email already exists. Try signing in.';
+        errorBox.classList.add('show');
+        return;
+      }
+
+      users.push({ name, email, password, joined: new Date().toISOString() });
+      saveUsers(users);
+
+      successBox.textContent = 'Account created! Redirecting to sign in...';
+      successBox.classList.add('show');
+
+      // Clear form
+      document.getElementById('regName').value = '';
+      document.getElementById('regEmail').value = '';
+      document.getElementById('regPassword').value = '';
+      document.getElementById('regConfirm').value = '';
+
+      setTimeout(() => showPage('login'), 1200);
+    }
+
+    // ---------- LOGOUT ----------
+    function logout() {
+      clearSession();
+      toast('Signed out. See you on the seas! ⛵');
+      showPage('login');
+    }
+
+    // ---------- DASHBOARD RENDER ----------
+    function renderDashboard() {
+      // Today's training
+      const training = [
+        { name: 'Haki Conditioning', meta: '45 min' },
+        { name: 'Gear 5 HIIT', meta: '30 min' },
+        { name: 'Observation Haki', meta: '20 min' },
+        { name: 'Coating Training', meta: '15 min' },
+      ];
+      document.getElementById('todayTraining').innerHTML = training.map(t =>
+        `<div class="list-item"><span class="list-item-name">${t.name}</span><span class="list-item-meta">${t.meta}</span></div>`
+      ).join('');
+
+      // Weekly chart
+      const heights = [0.6, 0.9, 0.5, 0.8, 1.0, 0.7, 0.35];
+      document.getElementById('weeklyChart').innerHTML = heights.map(h =>
+        `<div class="bar" style="--height:${h};" onclick="toast('Activity: ${Math.round(h*100)}%')"></div>`
+      ).join('');
+
+      // Skincare
+      const skincare = [
+        { name: 'Cleanser + Toner', meta: 'Done' },
+        { name: 'Vitamin C Serum', meta: '7:30 AM' },
+        { name: 'Moisturizer', meta: '7:35 AM' },
+        { name: 'SPF 50+', meta: 'Pending' },
+      ];
+      document.getElementById('skincareList').innerHTML = skincare.map(s =>
+        `<div class="list-item"><span class="list-item-name">${s.name}</span><span class="list-item-meta">${s.meta}</span></div>`
+      ).join('');
+
+      // Martial progress
+      const martial = [
+        { name: 'Karate', level: 4 },
+        { name: 'Kickboxing', level: 3 },
+        { name: 'Judo', level: 2 },
+        { name: 'Muay Thai', level: 3 },
+      ];
+      document.getElementById('martialProgress').innerHTML = martial.map(m => `
+        <div style="margin-bottom:0.8rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;">
+            <span>${m.name}</span><span style="color:var(--teal-neon);">Level ${m.level}/5</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${m.level*20}%;"></div></div>
+        </div>
+      `).join('');
+
+      // Community posts
+      const posts = getPosts().slice(0, 3);
+      document.getElementById('communityPosts').innerHTML = posts.map(p => postHTML(p)).join('');
+
+      // Partners
+      const partners = [
+        { name: 'Zoro', status: 'online' },
+        { name: 'Sanji', status: 'online' },
+        { name: 'Chopper', status: 'away' },
+        { name: 'Nami', status: 'online' },
+        { name: 'Usopp', status: 'offline' },
+        { name: 'Robin', status: 'online' },
+      ];
+      document.getElementById('partnersList').innerHTML = partners.map(p =>
+        `<div class="partner-badge" onclick="toast('${p.name} is ${p.status}')">
+          <span class="partner-status ${p.status}"></span> ${p.name}
+        </div>`
+      ).join('');
+    }
+
+    function postHTML(p) {
+      return `
+        <div class="post">
+          <div class="post-header">
+            <div class="post-avatar">${p.initial}</div>
+            <div>
+              <div class="post-name">${p.name}</div>
+              <div class="post-time">${p.time}</div>
+            </div>
+          </div>
+          <div class="post-text">${p.text}</div>
+        </div>
+      `;
+    }
+
+    // ---------- QUICK ACTIONS ----------
+    function quickAction(type) {
+      const messages = {
+        workout: '🏋️ Workout logged! Great session, nakama.',
+        water: '💧 +250ml water added. Hydration is key!',
+        skincare: '🧴 Skincare routine marked complete. Glow on!',
+        sleep: '😴 Sleep logged. Rest well, pirate.',
+      };
+      toast(messages[type] || 'Action logged!');
+
+      // Small visual update
+      if (type === 'water') {
+        const el = document.getElementById('statHydration');
+        if (el) {
+          const current = parseFloat(el.textContent);
+          const next = Math.min(current + 0.25, 5.0);
+          el.innerHTML = next.toFixed(2).replace(/\.00$/, '') + '<span class="stat-unit">L</span>';
+        }
+      }
+      if (type === 'workout') {
+        const el = document.getElementById('statReadiness');
+        if (el) {
+          const current = parseInt(el.textContent);
+          const next = Math.min(current + 2, 100);
+          el.innerHTML = next + '<span class="stat-unit">%</span>';
+        }
+      }
+    }
+
+    // ---------- AI REFRESH ----------
+    function refreshAI() {
+      const suggestions = [
+        'Your recovery score is trending up. Consider adding a 20-minute sauna session to boost circulation and muscle repair.',
+        'Sleep quality is excellent. Push your training intensity by 10% today — your body is primed.',
+        'Hydration is slightly below target. Aim for 3.5L today and add electrolytes during your workout.',
+        'Muscle soreness detected in posterior chain. Focus on mobility and active recovery today.',
+        'Great readiness! This is an ideal day for a personal record attempt. Warm up thoroughly.',
+      ];
+      const random = suggestions[Math.floor(Math.random() * suggestions.length)];
+      document.getElementById('aiSuggestion').textContent = random;
+      toast('AI suggestion refreshed 🤖');
+    }
+
+    // ---------- MARTIAL ARTS PAGE ----------
+    function renderArts() {
+      const arts = [
+        { icon: '🥋', name: 'Karate', origin: 'Okinawa, Japan', desc: 'Strike with precision and discipline. Develop powerful linear attacks, blocks, and kata forms.', level: 4, duration: '60 min' },
+        { icon: '🦵', name: 'Muay Thai', origin: 'Thailand', desc: 'The art of eight limbs. Master punches, kicks, elbows, and knees for devastating close combat.', level: 3, duration: '75 min' },
+        { icon: '🤼', name: 'Judo', origin: 'Japan', desc: 'Maximum efficiency, minimum effort. Learn throws, sweeps, and ground control using leverage.', level: 2, duration: '60 min' },
+        { icon: '🥊', name: 'Boxing', origin: 'England', desc: 'Sweet science of footwork, head movement, and devastating hand combinations.', level: 3, duration: '45 min' },
+        { icon: '🦶', name: 'Taekwondo', origin: 'Korea', desc: 'Explosive kicks and dynamic footwork. Emphasize speed, agility, and high aerial techniques.', level: 3, duration: '55 min' },
+        { icon: '🤺', name: 'Kendo', origin: 'Japan', desc: 'The way of the sword. Develop focus, timing, and decisive strikes with bamboo shinai.', level: 2, duration: '70 min' },
+        { icon: '🥋', name: 'Brazilian Jiu-Jitsu', origin: 'Brazil', desc: 'Ground game mastery. Chokes, joint locks, and positional control for all body types.', level: 4, duration: '80 min' },
+        { icon: '⚔️', name: 'Escrima', origin: 'Philippines', desc: 'Filipino stick and blade fighting. Flow drills, disarms, and rapid-fire strikes.', level: 2, duration: '50 min' },
+        { icon: '🌀', name: 'Aikido', origin: 'Japan', desc: 'Harmonize with attacker energy. Redirect force using circular movements and joint locks.', level: 1, duration: '60 min' },
+      ];
+
+      document.getElementById('artsGrid').innerHTML = arts.map((a, i) => {
+        const enrolled = JSON.parse(localStorage.getItem('onepiece_enrolled') || '[]').includes(a.name);
+        return `
+          <div class="art-card">
+            <span class="art-icon">${a.icon}</span>
+            <div class="art-name">${a.name}</div>
+            <div class="art-origin">${a.origin}</div>
+            <div class="art-desc">${a.desc}</div>
+            <div class="art-meta">
+              <div class="art-level" title="Skill level">
+                ${[1,2,3,4,5].map(n => `<span class="dot ${n <= a.level ? 'filled' : ''}"></span>`).join('')}
+              </div>
+              <span class="art-duration">⏱ ${a.duration}</span>
+            </div>
+            <button class="art-enroll ${enrolled ? 'enrolled' : ''}" onclick="toggleEnroll('${a.name.replace(/'/g, "\\'")}', this)">
+              ${enrolled ? '✓ Enrolled' : 'Enroll Now'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleEnroll(name, btn) {
+      let enrolled = JSON.parse(localStorage.getItem('onepiece_enrolled') || '[]');
+      if (enrolled.includes(name)) {
+        enrolled = enrolled.filter(n => n !== name);
+        btn.classList.remove('enrolled');
+        btn.textContent = 'Enroll Now';
+        toast(`Left ${name} class.`);
+      } else {
+        enrolled.push(name);
+        btn.classList.add('enrolled');
+        btn.textContent = '✓ Enrolled';
+        toast(`Enrolled in ${name}! 🥋`);
+      }
+      localStorage.setItem('onepiece_enrolled', JSON.stringify(enrolled));
+    }
+
+    // ---------- COMMUNITY PAGE ----------
+    function renderCommunity() {
+      const posts = getPosts();
+      document.getElementById('allPosts').innerHTML = posts.map(p => postHTML(p)).join('');
+    }
+
+    function submitPost() {
+      const text = document.getElementById('newPostText').value.trim();
+      if (!text) {
+        toast('Please write something before posting.');
+        return;
+      }
+      const session = getSession();
+      const posts = getPosts();
+      const newPost = {
+        id: Date.now(),
+        name: session ? session.name : 'Anonymous Pirate',
+        initial: (session ? session.name : 'A').charAt(0).toUpperCase(),
+        time: 'Just now',
+        text: text,
+      };
+      posts.unshift(newPost);
+      savePosts(posts);
+      document.getElementById('newPostText').value = '';
+      renderCommunity();
+      toast('Posted to the crew! 🌊');
+    }
+
+    // ---------- INIT ----------
+    (function init() {
+      // Check session
+      const session = getSession();
+      if (session) {
+        showPage('dashboard');
+      } else {
+        showPage('login');
+      }
+
+      // Enter key submits forms
+      document.getElementById('loginPassword')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') handleLogin();
+      });
+      document.getElementById('regConfirm')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') handleRegister();
+      });
+
+      // Seed demo account for easy testing
+      const users = getUsers();
+      if (users.length === 0) {
+        users.push({
+          name: 'Monkey D. Luffy',
+          email: 'luffy@goingmerry.com',
+          password: 'pirateking',
+          joined: new Date().toISOString(),
+        });
+        saveUsers(users);
+        console.log('%c Demo account created: luffy@goingmerry.com / pirateking', 'color:#2dd4bf;font-size:14px;');
+      }
+    })();
+  </script>
+</body>
+</html>

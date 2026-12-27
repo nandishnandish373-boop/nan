@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, fitness goals, dietary preferences, and privacy settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "goal": { "type": "string", "enum": ["muscle_building", "fat_loss", "recomposition", "martial_performance", "general_wellness"] },
+        "experienceLevel": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "dietPreference": { "type": "string", "enum": ["vegetarian", "non_vegetarian", "eggetarian", "vegan"] },
+        "allergies": { "type": "string", "maxLength": 300 },
+        "budget": { "type": "string", "enum": ["budget", "moderate", "flexible"] },
+        "activityLevel": { "type": "string", "enum": ["sedentary", "light", "moderate", "active", "athlete"] },
+        "equipment": { "type": "string", "maxLength": 300 },
+        "heightCm": { "type": "number" },
+        "targetWeightKg": { "type": "number" },
+        "dailyCalorieTarget": { "type": "number" },
+        "dailyProteinTarget": { "type": "number" },
+        "dailyWaterTargetL": { "type": "number" },
+        "unitSystem": { "type": "string", "enum": ["metric", "imperial"] },
+        "sharePublicProfile": { "type": "boolean" },
+        "shareOnLeaderboard": { "type": "boolean" },
+        "rememberGoalsForJarvis": { "type": "boolean" },
+        "jarvisNotes": { "type": "string", "maxLength": 1500 },
+        "skincareReminderMorning": { "type": "string", "maxLength": 20 },
+        "skincareReminderNight": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "goal", "dietPreference", "unitSystem", "sharePublicProfile", "shareOnLeaderboard", "rememberGoalsForJarvis", "createdAt", "updatedAt"]
+    },
+    "BodyLog": {
+      "title": "BodyLog",
+      "description": "Daily body measurement and biometric log owned by a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "heightCm": { "type": "number" },
+        "weightKg": { "type": "number" },
+        "bodyFatPct": { "type": "number" },
+        "muscleMassKg": { "type": "number" },
+        "waistCm": { "type": "number" },
+        "chestCm": { "type": "number" },
+        "armCm": { "type": "number" },
+        "legCm": { "type": "number" },
+        "restingHr": { "type": "number" },
+        "sleepHours": { "type": "number" },
+        "sleepConsistencyScore": { "type": "number" },
+        "steps": { "type": "number" },
+        "caloriesBurned": { "type": "number" },
+        "hydrationL": { "type": "number" },
+        "fatigueScore": { "type": "number" },
+        "sorenessScore": { "type": "number" },
+        "workoutPerformance": { "type": "number" },
+        "source": { "type": "string", "enum": ["manual", "wearable_import", "bluetooth_hr"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "date", "source", "createdAt"]
+    },
+    "MealLog": {
+      "title": "MealLog",
+      "description": "Logged daily meal entry with macronutrient estimates.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "slot": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "snack"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "calories": { "type": "number" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "fiberG": { "type": "number" },
+        "isVeg": { "type": "boolean" },
+        "servingNote": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "date", "slot", "name", "calories", "proteinG", "carbsG", "fatG", "fiberG", "isVeg", "createdAt"]
+    },
+    "WorkoutLog": {
+      "title": "WorkoutLog",
+      "description": "Completed workout session with sets, reps, and weights.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "split": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "enum": ["gym", "home", "outdoor"] },
+        "durationMin": { "type": "number" },
+        "intensity": { "type": "number" },
+        "totalVolumeKg": { "type": "number" },
+        "exercisesSummary": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "date", "title", "split", "location", "durationMin", "intensity", "exercisesSummary", "createdAt"]
+    },
+    "MartialProgress": {
+      "title": "MartialProgress",
+      "description": "Enrollment, skill level, and practice history for one of the 10 martial arts disciplines.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "disciplineId": { "type": "string", "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "enrolled": { "type": "boolean" },
+        "level": { "type": "number" },
+        "sessionsCount": { "type": "number" },
+        "totalMinutes": { "type": "number" },
+        "completedTechniques": { "type": "array" },
+        "lastPracticed": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "disciplineId", "enrolled", "level", "sessionsCount", "totalMinutes", "completedTechniques", "updatedAt"]
+    },
+    "SkincareLog": {
+      "title": "SkincareLog",
+      "description": "Daily morning/night skincare checklist and progress journal.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "period": { "type": "string", "enum": ["morning", "night"] },
+        "completedSteps": { "type": "array" },
+        "skinFeeling": { "type": "string", "maxLength": 100 },
+        "productNotes": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "date", "period", "completedSteps", "updatedAt"]
+    },
+    "JarvisMessage": {
+      "title": "JarvisMessage",
+      "description": "Stored conversation turn between the user and JARVIS AI.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "topic": { "type": "string", "maxLength": 60 },
+        "hasImage": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "text", "topic", "hasImage", "createdAt"]
+    },
+    "ConnectedDevice": {
+      "title": "ConnectedDevice",
+      "description": "Wearable or smartphone health data integration record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "maxLength": 60 },
+        "label": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["connected", "disconnected", "requires_native_app", "sync_error"] },
+        "lastSyncAt": { "type": "string", "maxLength": 40 },
+        "lastSummary": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "provider", "label", "status", "updatedAt"]
+    },
+    "UserChallenge": {
+      "title": "UserChallenge",
+      "description": "Joined community fitness or martial arts challenge progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "challengeId": { "type": "string", "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "progress": { "type": "number" },
+        "target": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "challengeId", "title", "progress", "target", "completed", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Opt-in public crew feed update with no private PII.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorInitial": { "type": "string", "minLength": 1, "maxLength": 2 },
+        "category": { "type": "string", "enum": ["workout", "martial_arts", "nutrition", "recovery", "skincare", "milestone"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorInitial", "category", "text", "likesCount", "createdAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Single like edge per user on a community post.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Opt-in public leaderboard summary containing no private health metrics or email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "initial": { "type": "string", "minLength": 1, "maxLength": 2 },
+        "workoutsCount": { "type": "number" },
+        "martialSessions": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "points": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "initial", "workoutsCount", "martialSessions", "streakDays", "points", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, goals, preferences, and PII."
+    },
+    "/users/{userId}/bodyLogs/{logId}": {
+      "schema": { "$ref": "#/entities/BodyLog" },
+      "description": "Daily body measurement and vitals history."
+    },
+    "/users/{userId}/mealLogs/{mealId}": {
+      "schema": { "$ref": "#/entities/MealLog" },
+      "description": "User meal entries and macro tracking."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutLog" },
+      "description": "User workout logs and personal records."
+    },
+    "/users/{userId}/martialProgress/{disciplineId}": {
+      "schema": { "$ref": "#/entities/MartialProgress" },
+      "description": "Per-discipline progress across the 10 martial arts."
+    },
+    "/users/{userId}/skincareLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SkincareLog" },
+      "description": "Morning/night skincare routines and journal entries."
+    },
+    "/users/{userId}/jarvisChats/{msgId}": {
+      "schema": { "$ref": "#/entities/JarvisMessage" },
+      "description": "Persisted JARVIS AI conversation history."
+    },
+    "/users/{userId}/connectedDevices/{deviceId}": {
+      "schema": { "$ref": "#/entities/ConnectedDevice" },
+      "description": "Wearable and phone connection status records."
+    },
+    "/users/{userId}/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/UserChallenge" },
+      "description": "Joined challenges and personal progress."
+    },
+    "/communityPosts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Public crew feed updates."
+    },
+    "/communityPosts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Per-user post likes."
+    },
+    "/communityLeaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Opt-in community leaderboard stats."
+    }
+  }
+}

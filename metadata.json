@@ -1,0 +1,6 @@
+{
+  "name": "ONE PIECE – Grand Line Ultimate Body OS",
+  "description": "An AI-powered personal body management operating system combining JARVIS conversational and live voice coaching, body intelligence analytics, Indian nutrition and meal planning, gym workouts, 10 martial arts disciplines, recovery, skincare, wearable connectivity, and crew community.",
+  "requestFramePermissions": ["microphone", "camera", "bluetooth"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
